@@ -30,31 +30,43 @@ const SignIn: React.FC = () => {
             },
           }
         );
-        if (typeof window !== "undefined") {
-          localStorage.setItem("name", result?.data?.name);
-          localStorage.setItem("role", result?.data?.role);
-          localStorage.setItem("token", result?.data?.token);
-          localStorage.setItem("isLogin", "true");
+
+        if (result.data.role === "Pelanggan") {
+          toast.error(`${result.data.role} tidak memiliki akses untuk login`, {
+            position: "top-right",
+            autoClose: 1000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "light",
+          });
+        } else {
+          if (typeof window !== "undefined") {
+            localStorage.setItem("name", result?.data?.name);
+            localStorage.setItem("role", result?.data?.role);
+            localStorage.setItem("token", result?.data?.token);
+            localStorage.setItem("isLogin", "true");
+          }
+
+          await setAuthToken(result.data.token);
+          axios.defaults.headers.common.Authorization = `Bearer ${result?.data?.token}`;
+          toast.success(`${result.data?.message}`, {
+            position: "top-right",
+            autoClose: 1000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "light",
+          });
+
+          setTimeout(() => {
+            route.push("/dashboard");
+          }, 1000);
         }
-
-        await setAuthToken(result.data.token);
-        axios.defaults.headers.common.Authorization = `Bearer ${result?.data?.token}`;
-        toast.success(`${result.data?.message}`, {
-          position: "top-right",
-          autoClose: 1000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          theme: "light",
-        });
-
-        setTimeout(() => {
-          result.data?.role === "super_admin"
-            ? route.push("/superadmin")
-            : route.push("/dashboard");
-        }, 1000);
       } catch (error: any) {
         toast.error(`${error.response?.data?.message}`, {
           position: "top-right",

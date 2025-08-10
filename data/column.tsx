@@ -3,6 +3,7 @@ import { Camera, Check, Pencil, Trash, X } from "lucide-react";
 import DialogDeleteBill from "@/components/Dialogs/DialogDeleteBill";
 import DialogEditBill from "@/components/Dialogs/DialogEditBill";
 import Link from "next/link";
+import { DialogAddUser } from "@/components/Dialogs/DialogAddUser";
 
 export const columns: {
   tagihan: Column<TagihanRow>[];
@@ -24,6 +25,11 @@ export const columns: {
     {
       header: "Total Pembayaran",
       accessor: "totalPayment",
+      className: "font-bold",
+    },
+    {
+      header: "Tanggal",
+      accessor: "created_at",
       className: "font-bold",
     },
     {
@@ -61,6 +67,7 @@ export const columns: {
             onSuccess={() => window.location.reload()}
           />
           <DialogDeleteBill
+            endpoint="/bills"
             billId={row.id}
             customerName={row.customerName}
             onSuccess={() => window.location.reload()}
@@ -80,25 +87,20 @@ export const columns: {
       header: "Aksi",
       accessor: "action",
       render: (row) => (
-        <div className="flex space-x-2">
-          <button
-            onClick={() => {
-              // Replace with actual action logic for the user (e.g., editing or viewing user details)
-              console.log("Perform action on user edit:", row.id);
+        <div className="flex gap-2 space-x-2">
+          <DialogAddUser
+            data={row}
+            buttonProps={{
+              icon: <Pencil className="bg-blue text-white rounded-full p-1" />,
+              title: "",
             }}
-            className="bg-green-500 text-white px-3 py-1 rounded text-sm"
-          >
-            <Pencil className="bg-blue text-white rounded-full p-1" />
-          </button>
-          <button
-            onClick={() => {
-              // Replace with actual action logic for the user (e.g., editing or viewing user details)
-              console.log("Perform action on user delete:", row.id);
-            }}
-            className="bg-green-500 text-white px-3 py-1 rounded text-sm"
-          >
-            <Trash className="bg-meta-1 text-white rounded-full p-1" />
-          </button>
+          />
+          <DialogDeleteBill
+            endpoint="/users"
+            billId={row.id}
+            customerName={row.nama}
+            onSuccess={() => window.location.reload()}
+          />
         </div>
       ),
     },

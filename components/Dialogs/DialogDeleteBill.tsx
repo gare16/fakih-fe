@@ -19,12 +19,14 @@ import { Trash } from "lucide-react";
 
 interface DialogDeleteBillProps {
   billId: string;
+  endpoint: string;
   customerName?: string;
   onSuccess?: () => void;
 }
 
 const DialogDeleteBill = ({
   billId,
+  endpoint,
   customerName,
   onSuccess,
 }: DialogDeleteBillProps) => {
@@ -35,9 +37,9 @@ const DialogDeleteBill = ({
     setIsLoading(true);
 
     try {
-      await api.delete(`/bills/${billId}`);
+      await api.delete(`${endpoint}/${billId}`);
 
-      toast.success("Tagihan berhasil dihapus!", {
+      toast.success("berhasil dihapus!", {
         position: "top-right",
         autoClose: 2000,
         hideProgressBar: false,
@@ -54,19 +56,16 @@ const DialogDeleteBill = ({
         window.location.reload();
       }
     } catch (error: any) {
-      toast.error(
-        `${error?.response?.data?.message || "Gagal menghapus tagihan"}`,
-        {
-          position: "top-right",
-          autoClose: 2000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          theme: "light",
-        }
-      );
+      toast.error(`${error?.response?.data?.message || "Gagal menghapus"}`, {
+        position: "top-right",
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -88,11 +87,9 @@ const DialogDeleteBill = ({
         />
         <DialogHeader className="items-center">
           <DialogTitle className="text-2xl font-bold text-black">
-            Hapus Tagihan?
+            Hapus?
           </DialogTitle>
-          <p className="mx-10 text-center">
-            Apakah Anda yakin ingin menghapus tagihan
-          </p>
+          <p className="mx-10 text-center">Apakah Anda yakin ingin menghapus</p>
           {customerName && (
             <p className="font-semibold text-center">{customerName}?</p>
           )}

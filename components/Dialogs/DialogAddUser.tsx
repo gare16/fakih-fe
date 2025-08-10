@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import {
   Select,
   SelectContent,
@@ -22,15 +22,41 @@ import {
 } from "../ui/select";
 import api from "@/lib/api";
 
-export function DialogAddUser() {
-  const [formData, setFormData] = useState({
+type UserForm = {
+  id?: string;
+  nik: string;
+  nama: string;
+  email: string;
+  password?: string;
+  alamat: string;
+  role: string;
+};
+
+type ButtonProps = {
+  title?: string;
+  icon: ReactNode;
+};
+
+export function DialogAddUser({
+  data,
+  buttonProps,
+}: {
+  data?: UserForm;
+  buttonProps: ButtonProps;
+}) {
+  const [formData, setFormData] = useState<UserForm>({
     nik: "",
     nama: "",
     email: "",
-    password: "",
     alamat: "",
     role: "",
   });
+
+  useEffect(() => {
+    if (data) {
+      setFormData(data);
+    }
+  }, [data]);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({
@@ -40,13 +66,12 @@ export function DialogAddUser() {
   };
 
   const handleAdd = async () => {
+    console.log("clicked");
     try {
-      // Validate required fields
       if (
         !formData.nik ||
         !formData.nama ||
         !formData.email ||
-        !formData.password ||
         !formData.alamat ||
         !formData.role
       ) {
@@ -63,24 +88,45 @@ export function DialogAddUser() {
         return;
       }
 
-      const result = await api.post("/auth/register", {
-        data: formData,
-      });
+      if (data) {
+        const response = await api.patch(`/users/${formData.id}`, {
+          data: formData,
+        });
+        toast.success(
+          `${response.data.message || "User berhasil ditambahkan"}`,
+          {
+            position: "top-right",
+            autoClose: 2000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "light",
+          }
+        );
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      }
 
-      toast.success(`${result.data?.message || "User berhasil ditambahkan"}`, {
-        position: "top-right",
-        autoClose: 2000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-      });
+      if (!data) {
+        const result = await api.post("/auth/register", { data: formData });
+        toast.success(result.data?.message || "User berhasil ditambahkan", {
+          position: "top-right",
+          autoClose: 2000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
 
-      setTimeout(() => {
-        window.location.reload();
-      }, 1000);
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      }
     } catch (error: any) {
       toast.error(`${error.response?.data?.message || "Terjadi kesalahan"}`, {
         position: "top-right",
@@ -99,31 +145,26 @@ export function DialogAddUser() {
     formData.nik &&
     formData.nama &&
     formData.email &&
-    formData.password &&
     formData.alamat &&
     formData.role;
 
+  const IconComponent = buttonProps?.icon;
+
+  const buttonIcon = () => {
+    if (IconComponent) {
+      return (
+        <button className="py-1 px-2 flex rounded-lg bg-blue text-white gap-2">
+          {buttonProps.icon}
+          {buttonProps.title}
+        </button>
+      );
+    }
+    return null;
+  };
+
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <button className="px-4 py-2 flex rounded-lg bg-blue text-white">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth="1.5"
-            stroke="currentColor"
-            className="w-6 h-6"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 4.5v15m7.5-7.5h-15"
-            />
-          </svg>
-          Tambah User
-        </button>
-      </DialogTrigger>
+      <DialogTrigger asChild>{buttonIcon()}</DialogTrigger>
       <DialogContent className="sm:max-w-[425px] bg-white">
         <DialogHeader className="items-center">
           <DialogTitle>Tambah User</DialogTitle>
@@ -157,15 +198,17 @@ export function DialogAddUser() {
             />
           </div>
 
-          <div className="flex flex-col gap-4">
-            <Label className="text-left">Password</Label>
-            <Input
-              placeholder="Masukan Password"
-              type="password"
-              value={formData.password}
-              onChange={(e) => handleInputChange("password", e.target.value)}
-            />
-          </div>
+          {!data && (
+            <div className="flex flex-col gap-4">
+              <Label className="text-left">Password</Label>
+              <Input
+                placeholder="Masukan Password"
+                type="password"
+                value={formData.password}
+                onChange={(e) => handleInputChange("password", e.target.value)}
+              />
+            </div>
+          )}
 
           <div className="flex flex-col gap-4">
             <Label className="text-left">Alamat</Label>
@@ -193,15 +236,19 @@ export function DialogAddUser() {
             </Select>
           </div>
         </div>
-        <DialogFooter className="">
-          <button
-            disabled={!isFormValid}
-            className="px-4 py-2 bg-blue text-white rounded-md disabled:bg-gray-400 disabled:cursor-not-allowed"
-            type="submit"
-            onClick={handleAdd}
-          >
-            <DialogClose>Tambah</DialogClose>
-          </button>
+        <DialogFooter>
+          <DialogClose asChild>
+            <button
+              disabled={!isFormValid}
+              className="px-4 py-2 bg-blue text-white rounded-md disabled:bg-gray-400 disabled:cursor-not-allowed"
+              type="button"
+              onClick={async () => {
+                await handleAdd();
+              }}
+            >
+              {data ? "Update" : "Tambah"}
+            </button>
+          </DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>

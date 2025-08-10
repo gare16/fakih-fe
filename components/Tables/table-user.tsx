@@ -8,6 +8,7 @@ import { columns } from "@/data/column";
 import { UserRow } from "@/types/column";
 import { useEffect, useState } from "react";
 import api from "@/lib/api";
+import { Plus } from "lucide-react";
 
 export function TableUser() {
   const col = columns.users;
@@ -26,7 +27,9 @@ export function TableUser() {
       <div className="overflow-x-auto bg-whiten dark:bg-transparent">
         <div className="w-full mb-6">
           <div className="flex gap-4 items-end justify-between">
-            <DialogAddUser />
+            <DialogAddUser
+              buttonProps={{ icon: <Plus />, title: "Tambah User" }}
+            />
           </div>
         </div>
         <div className="mt-10 w-full mx-auto bg-white rounded-xl shadow-md p-4 overflow-x-auto">

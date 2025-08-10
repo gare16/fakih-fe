@@ -7,6 +7,7 @@ import { columns } from "@/data/column";
 import { TagihanRow } from "@/types/column";
 import { useEffect, useState } from "react";
 import api from "@/lib/api";
+import { formatDatesDeep } from "@/lib/format";
 
 export function TableListChecking() {
   const col = columns.tagihan;
@@ -16,7 +17,8 @@ export function TableListChecking() {
     const r = async () => {
       const response = await api.get("/bills");
       if (response.data) {
-        setSeries(response.data.result);
+        const formatted = formatDatesDeep(response.data.result);
+        setSeries(formatted);
       }
     };
     r();

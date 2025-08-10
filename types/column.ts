@@ -19,6 +19,7 @@ export type TagihanRow = {
   cost11To20: number;
   costAbove20: number;
   totalPayment: number;
+  created_at: Date;
   status: string;
   proof: string;
   action?: string;
